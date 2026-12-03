@@ -41,7 +41,7 @@ function More({ onMore }: { onMore: () => void }) {
   return <div ref={ref} />;
 }
 
-export default function Page() {
+export default function Search() {
   const [ready, setReady] = useState(false);
   const [plz, setPlz] = useState<Plz[]>([]);
   const [loc, setLoc] = useState<Loc | null>(null);
@@ -97,7 +97,10 @@ export default function Page() {
     });
     if (fresh) params.set("fresh", "1");
     fetch("/api/search?" + params)
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((r) => {
+        if (r.status === 401) location.assign("/login"); // session expired
+        return r.ok ? r.json() : Promise.reject(r.status);
+      })
       .then((data: Result) => {
         setResults((r) => ({ ...r, [key]: data }));
         if (watchlist.includes(term)) {
@@ -172,12 +175,20 @@ export default function Page() {
     return out; // "unit" is the order the server sends
   };
 
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    location.assign("/login");
+  }
+
   if (!ready) return null;
 
   return (
     <>
       <header className="top">
-        <h1>Angebote</h1>
+        <div className="head">
+          <h1>Angebote</h1>
+          <button type="button" className="small" onClick={logout}>Abmelden</button>
+        </div>
         <p className="muted">
           {loc ? `${loc.zip} ${loc.name} · ${radius} km Umkreis` : "Wähle zuerst deinen Standort."}
         </p>

@@ -1,8 +1,10 @@
 import { distanceKm, matchesTerm, normalizeTerm, sortOffers } from "@/lib/logic";
 import { searchAll } from "@/lib/sources";
+import { signedIn } from "@/lib/session";
 import { branchesNear } from "@/lib/stores";
 
 export async function GET(req: Request) {
+  if (!(await signedIn(req.headers.get("cookie")))) return Response.json({ error: "Anmeldung erforderlich" }, { status: 401 });
   const p = new URL(req.url).searchParams;
   const q = normalizeTerm(p.get("q") ?? "");
   const zip = p.get("zip") ?? "";
