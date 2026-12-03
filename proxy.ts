@@ -10,6 +10,6 @@ export function proxy(req: Request) {
   if (authorized(req.headers.get("authorization"), secret)) return;
   return new Response("Anmeldung erforderlich", {
     status: 401,
-    headers: { "www-authenticate": 'Basic realm="Discount Snapper"', "x-robots-tag": "noindex, nofollow" },
+    headers: { "www-authenticate": 'Basic realm="SchnappRabatt"', "x-robots-tag": "noindex, nofollow" },
   });
 }

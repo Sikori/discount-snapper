@@ -1,1 +1,1 @@
-# discount-snapper
+# schnapprabatt
